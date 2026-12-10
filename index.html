@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>মোশন ভিডিও মেকার</title>
+<meta name="claude:search" content="A browser tool where you paste Canvas JavaScript animation code, preview it live with play, pause and a scrubber, and export it as an MP4 video using WebCodecs. No server needed. Dark, simple two-panel layout. Similar to a motion graphics or code-to-video maker.">
+<style>
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--acc:#4f46e5;--accink:#fff;--err:#dc2626;--code:#f1f5f9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--ink:#f1f5f9;--mute:#94a3b8;--line:#334155;--acc:#818cf8;--accink:#0f172a;--err:#f87171;--code:#0b1220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--ink:#f1f5f9;--mute:#94a3b8;--line:#334155;--acc:#818cf8;--accink:#0f172a;--err:#f87171;--code:#0b1220;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:4px 0}
+p.sub{color:var(--mute);margin:0 0 14px;font-size:.92rem}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:800px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{width:100%;height:340px;resize:vertical;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.stage{display:flex;justify-content:center;background:var(--code);border-radius:8px;padding:8px}
+canvas{max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:4px;background:#000}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=range]{flex:1;min-width:120px}
+#msg{margin-top:8px;font-size:.9rem;color:var(--mute);min-height:1.3em}
+#msg.e{color:var(--err)}
+progress{width:100%;height:8px;margin-top:8px;display:none}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--acc);font-weight:600}
+pre{white-space:pre-wrap;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>🎬 মোশন ভিডিও মেকার</h1>
+<p class="sub">Canvas অ্যানিমেশন কোড পেস্ট করুন, ব্রাউজারেই প্রিভিউ দেখুন, তারপর MP4 ডাউনলোড করুন। সার্ভার লাগে না।</p>
+<div class="grid">
+  <section class="card">
+    <strong>১. কোড</strong>
+    <textarea id="code" spellcheck="false">const config = { width: 720, height: 1280, fps: 30, duration: 4 };
+
+function draw(ctx, t, w, h) {
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, "#0f172a");
+  g.addColorStop(1, "#4338ca");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  const p = t / config.duration;
+  const r = 120 + 40 * Math.sin(p * Math.PI * 4);
+  ctx.fillStyle = "#f59e0b";
+  ctx.beginPath();
+  ctx.arc(w / 2, h * (0.7 - 0.4 * p), r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 72px sans-serif";
+  ctx.textAlign = "center";
+  ctx.globalAlpha = Math.min(1, t);
+  ctx.fillText("হ্যালো দুনিয়া", w / 2, h * 0.2);
+  ctx.globalAlpha = 1;
+}</textarea>
+    <div class="row"><button class="p" id="run">▶ কোড চালান</button></div>
+    <details>
+      <summary>Claude-কে কী বলবেন (প্রম্পট)</summary>
+      <pre>আমি একটা মোশন ভিডিও বানাতে চাই: [আপনার আইডিয়া লিখুন]।
+শুধু plain JavaScript কোড দাও, কোনো import বা লাইব্রেরি ছাড়া। কোডে থাকবে:
+1) const config = { width, height, fps, duration }; (duration সেকেন্ডে)
+2) function draw(ctx, t, w, h) { ... } যেখানে ctx হলো Canvas 2D context, t হলো সেকেন্ডে বর্তমান সময়।
+শুধু t-এর উপর ভিত্তি করে আঁকবে (Math.random বা Date ব্যবহার করবে না), যাতে প্রতিটি ফ্রেম একই রকম আসে।</pre>
+    </details>
+  </section>
+  <section class="card">
+    <strong>২. প্রিভিউ ও এক্সপোর্ট</strong>
+    <div class="stage" style="margin-top:8px"><canvas id="cv" width="720" height="1280"></canvas></div>
+    <div class="row">
+      <button id="pp">⏸ থামান</button>
+      <input type="range" id="seek" min="0" max="4000" value="0" step="1">
+      <span id="tm" style="color:var(--mute);font-size:.85rem">0.0s</span>
+    </div>
+    <div class="row"><button class="p" id="exp">⬇ MP4 ডাউনলোড</button></div>
+    <progress id="pg" value="0" max="1"></progress>
+    <div id="msg"></div>
+  </section>
+</div>
+<p class="sub" style="margin-top:14px">টিপ: MP4 এক্সপোর্ট Chrome বা Edge-এ সবচেয়ে ভালো চলে। আপনার পেস্ট করা কোড এই পেজেই চলে, তাই শুধু নিজের বা বিশ্বস্ত কোড পেস্ট করুন।</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let cfg = null, drawFn = null, playing = true, cur = 0, t0 = performance.now(), busy = false;
+const even = n => Math.max(2, Math.floor(n / 2) * 2);
+function msg(s, e) { const m = $('msg'); m.textContent = s || ''; m.className = e ? 'e' : ''; }
+
+function saveFile(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 10000);
+}
+
+function render(t) {
+  try {
+    ctx.save();
+    ctx.clearRect(0, 0, cfg.w, cfg.h);
+    drawFn(ctx, t, cfg.w, cfg.h, Math.round(t * cfg.fps));
+    ctx.restore();
+    return true;
+  } catch (e) {
+    ctx.restore();
+    playing = false; $('pp').textContent = '▶ চালান';
+    msg('draw() চালাতে ত্রুটি: ' + e.message, true);
+    return false;
+  }
+}
+
+function load() {
+  try {
+    const fn = new Function($('code').value + "\n;return {config: typeof config!=='undefined'?config:{}, draw: typeof draw==='function'?draw:null};");
+    const r = fn();
+    if (!r.draw) throw new Error('draw ফাংশন পাওয়া যায়নি');
+    const c = r.config || {};
+    cfg = { w: even(+c.width || 720), h: even(+c.height || 1280), fps: Math.min(60, +c.fps || 30), dur: Math.min(120, +c.duration || 4) };
+    drawFn = r.draw;
+    cv.width = cfg.w; cv.height = cfg.h;
+    $('seek').max = cfg.dur * 1000;
+    cur = 0; t0 = performance.now(); playing = true; $('pp').textContent = '⏸ থামান';
+    msg('');
+    render(0);
+  } catch (e) {
+    msg('কোডে ত্রুটি: ' + e.message, true);
+  }
+}
+
+function tick(now) {
+  if (playing && drawFn && !busy) {
+    cur = (now - t0) % (cfg.dur * 1000);
+    if (render(cur / 1000)) { $('seek').value = cur; $('tm').textContent = (cur / 1000).toFixed(1) + 's'; }
+  }
+  requestAnimationFrame(tick);
+}
+
+$('run').onclick = load;
+$('pp').onclick = () => {
+  if (!drawFn) return;
+  playing = !playing;
+  $('pp').textContent = playing ? '⏸ থামান' : '▶ চালান';
+  if (playing) t0 = performance.now() - cur;
+};
+$('seek').oninput = e => {
+  if (!drawFn) return;
+  cur = +e.target.value; t0 = performance.now() - cur;
+  $('tm').textContent = (cur / 1000).toFixed(1) + 's';
+  render(cur / 1000);
+};
+
+$('exp').onclick = async () => {
+  if (!drawFn || busy) return;
+  if (!('VideoEncoder' in window) || !window.Mp4Muxer) { msg('এই ব্রাউজারে MP4 এক্সপোর্ট চলবে না। Chrome বা Edge ব্যবহার করুন।', true); return; }
+  busy = true; $('exp').disabled = true; $('pg').style.display = 'block'; msg('ভিডিও তৈরি হচ্ছে…');
+  try {
+    const codec = 'avc1.640033';
+    const sup = await VideoEncoder.isConfigSupported({ codec, width: cfg.w, height: cfg.h, bitrate: 6e6, framerate: cfg.fps });
+    if (!sup.supported) throw new Error('এই সাইজ বা কোডেক সাপোর্ট করছে না, width/height কমিয়ে দেখুন');
+    const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: cfg.w, height: cfg.h }, fastStart: 'in-memory' });
+    let encErr = null;
+    const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => { encErr = e; } });
+    enc.configure({ codec, width: cfg.w, height: cfg.h, bitrate: 6e6, framerate: cfg.fps });
+    const total = Math.round(cfg.dur * cfg.fps), us = 1e6 / cfg.fps;
+    for (let i = 0; i < total; i++) {
+      if (encErr) throw encErr;
+      if (!render(i / cfg.fps)) throw new Error('draw() ত্রুটি');
+      const f = new VideoFrame(cv, { timestamp: Math.round(i * us), duration: Math.round(us) });
+      enc.encode(f, { keyFrame: i % cfg.fps === 0 });
+      f.close();
+      while (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 4));
+      if (i % 5 === 0) { $('pg').value = i / total; await new Promise(r => setTimeout(r)); }
+    }
+    await enc.flush(); enc.close(); muxer.finalize();
+    $('pg').value = 1;
+    const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    saveFile(blob, 'motion-video.mp4');
+    msg('MP4 তৈরি হয়েছে ✓');
+  } catch (e) {
+    msg(e && e.code === 'declined' ? 'ডাউনলোড বাতিল করা হয়েছে।' : 'এক্সপোর্টে সমস্যা: ' + (e.message || e), true);
+  } finally {
+    busy = false; $('exp').disabled = false; $('pg').style.display = 'none';
+    if (playing) t0 = performance.now() - cur;
+  }
+};
+
+load();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
